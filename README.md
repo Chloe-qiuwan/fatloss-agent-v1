@@ -12,13 +12,17 @@
 - **持久化存储**：SQLite 存储饮食/运动记录与常吃食物缓存，重启不丢
 - **Web 交互界面**：Streamlit 对话页 + 侧边栏实时今日汇总
 - **可量化评测**：20 条评测集覆盖正常/模糊/幻觉诱导场景，自动生成报告
+- **用户画像与动态 TDEE**：支持设置身高/体重/年龄/性别/活动系数/目标缺口，基于 Mifflin-St Jeor 公式动态计算 BMR 与 TDEE，运动消耗默认使用画像体重
+- **FastAPI 服务化**：将 Agent 封装为 `/chat` 和 `/health` 接口，返回回复文本、工具调用列表与耗时统计，方便前端或小程序接入
 
 ## 🏗️ 架构
 
 ```mermaid
 flowchart LR
-    U[用户] -->|自然语言/Web| FE[Streamlit UI]
+    U[用户/前端] --> FE[Streamlit UI]
     FE --> AG[LangChain create_agent]
+    FE -.可选.-> API[FastAPI /chat]
+    API --> AG
     AG --> LLM[DeepSeek Chat]
     AG --> T1[food_search]
     AG --> T2[log_meal]
@@ -26,6 +30,8 @@ flowchart LR
     AG --> T4[get_today_meals]
     AG --> T5[log_exercise]
     AG --> T6[calc_daily_summary]
+    AG --> T7[set_user_profile]
+    AG --> T8[get_user_profile]
     T1 --> JSON[foods.json 只读营养库]
     T1 --> CACHE[(frequent_foods 缓存)]
     T2 --> DB[(fatloss.db SQLite)]
@@ -33,6 +39,8 @@ flowchart LR
     T4 --> DB
     T5 --> DB
     T6 --> DB
+    T7 --> DB
+    T8 --> DB
 ```
 
 ## 🛠️ 技术栈
@@ -53,6 +61,8 @@ flowchart LR
 | `get_today_meals` | 查询今日记录及 ID，便于修正 |
 | `log_exercise` | 基于 MET 值估算运动消耗并写入 |
 | `calc_daily_summary` | 汇总今日摄入、运动消耗与剩余额度 |
+| `set_user_profile` | 更新用户画像（体重/身高/年龄/性别/活动系数/目标缺口） |
+| `get_user_profile` | 查询画像并基于 Mifflin-St Jeor 计算 BMR/TDEE |
 
 ## 📊 评测结果
 
@@ -96,6 +106,10 @@ streamlit run app.py
 
 # 6. 运行评测
 python eval/run_eval.py
+
+# 7. 启动 FastAPI 服务
+uvicorn api:app --reload --port 8000
+# 接口测试：POST http://127.0.0.1:8000/chat
 ```
 
 ## 📁 项目结构
@@ -110,6 +124,7 @@ fatloss-agent/
 ├── main.py               # 命令行多轮对话入口
 ├── app.py                # Streamlit Web 界面
 ├── fatloss.db            # SQLite 数据（不上传 Git）
+├── api.py                # FastAPI 服务化接口
 └── eval/
     ├── cases.jsonl       # 20 条评测用例
     ├── run_eval.py       # 自动评测脚本

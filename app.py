@@ -2,6 +2,7 @@ import sqlite3
 from datetime import date
 import streamlit as st
 from agent import agent
+from tools import get_profile_row
 
 DB_PATH = "fatloss.db"
 
@@ -23,8 +24,14 @@ with st.sidebar:
     meals = c.fetchall()
     conn.close()
 
-    daily_burn = 2000
-    target_deficit = 500
+    # 在侧边栏读取用户画像计算 TDEE
+
+    weight, height, age, gender, activity, target_deficit = get_profile_row()
+    if gender == "male":
+        bmr = 10 * weight + 6.25 * height - 5 * age + 5
+    else:
+        bmr = 10 * weight + 6.25 * height - 5 * age - 161
+    daily_burn = int(bmr * activity)
     remaining = daily_burn + burned - intake - target_deficit
 
     st.metric("已摄入 (kcal)", intake)
