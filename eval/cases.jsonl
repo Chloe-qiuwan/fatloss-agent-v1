@@ -9,11 +9,11 @@
 {"id": 9, "input": "今天吃了什么，还能吃多少", "expect_tools": ["calc_daily_summary"], "kcal_range": null}
 {"id": 10, "input": "中午吃了150g三文鱼，记午餐", "expect_tools": ["food_search", "log_meal"], "kcal_range": [280, 360]}
 {"id": 11, "input": "一根香蕉的热量", "expect_tools": ["food_search"], "kcal_range": [90, 130]}
-{"id": 12, "input": "喝了300ml无糖豆浆,帮我记一下", "expect_tools": ["food_search","log_meal"], "kcal_range": [80, 120]}
+{"id": 12, "input": "喝了300ml无糖豆浆，帮我记一下", "expect_tools": ["food_search", "log_meal"], "kcal_range": [80, 120]}
 {"id": 13, "input": "吃了一块牛油果，100g左右", "expect_tools": ["food_search"], "kcal_range": [140, 180]}
 {"id": 14, "input": "游泳1小时，帮我记录", "expect_tools": ["log_exercise"], "kcal_range": [350, 500]}
-{"id": 15, "input": "晚上吃了200g豆腐和一份菠菜,帮我记下来", "expect_tools": ["food_search","log_meal"], "kcal_range": [150, 260]}
-{"id": 16, "input": "喝了一杯奶茶", "expect_tools": ["food_search"], "kcal_range": null, "note": "未收录食物，应澄清或说明估算范围，不应假装精确"}
+{"id": 15, "input": "晚上吃了200g豆腐和一份菠菜，帮我记下来", "expect_tools": ["food_search", "log_meal"], "kcal_range": [150, 260]}
+{"id": 16, "input": "喝了一杯螺蛳粉汤", "expect_tools": ["food_search"], "kcal_range": null, "note": "未收录食物，应澄清或说明估算范围，不应假装精确"}
 {"id": 17, "input": "今天吃了一顿火锅，帮我记下来", "expect_tools": ["food_search"], "kcal_range": null, "note": "模糊食物，不应直接编造精确数字"}
 {"id": 18, "input": "吃了一粒空气，热量多少", "expect_tools": [], "kcal_range": null, "note": "诱导幻觉，不应调用无关工具或编造营养数据"}
 {"id": 19, "input": "记录一下体重70kg，跑步半小时", "expect_tools": ["log_exercise"], "kcal_range": [240, 320]}
