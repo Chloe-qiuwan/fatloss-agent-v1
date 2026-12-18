@@ -3,6 +3,7 @@ from datetime import date
 import streamlit as st
 from agent import agent
 from tools import get_profile_row
+from vision import image_to_food_text
 
 DB_PATH = "fatloss.db"
 
@@ -56,6 +57,34 @@ if "messages" not in st.session_state:
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+
+uploaded_file = st.file_uploader("📷 上传食物图片（可选，自动识别后记录）", type=["jpg", "jpeg", "png"])
+if uploaded_file:
+    if st.button("识别图片并记录"):
+        with st.spinner("正在识别图片中的食物..."):
+            image_bytes = uploaded_file.read()
+            food_text = image_to_food_text(image_bytes, uploaded_file.type)
+
+        prompt_text = f"我发了一张食物照片，识别结果是：{food_text}。请帮我查热量并记录。"
+        st.session_state.messages.append({"role": "user", "content": prompt_text})
+
+        with st.chat_message("user"):
+            st.markdown(f"📷 上传了食物图片，识别为：**{food_text}**")
+            st.image(image_bytes, width=260)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Agent 正在查热量并记录..."):
+                lc_messages = [
+                    {"role": m["role"], "content": m["content"]}
+                    for m in st.session_state.messages
+                    if m["role"] in ("user", "assistant")
+                ]
+                result = agent.invoke({"messages": lc_messages})
+                reply = result["messages"][-1].content
+                st.markdown(reply)
+
+        st.session_state.messages.append({"role": "assistant", "content": reply})
+        st.rerun()
 
 # ---------- 输入框 ----------
 if prompt := st.chat_input("例如：中午吃了碗牛肉面，帮我记午餐"):
